@@ -793,6 +793,15 @@ button.player::before{content:"👤 ";font-size:.85em}
 .matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .matrix span{font-size:.84rem;color:var(--text-soft);padding:7px 10px;border-radius:12px;border:1px solid var(--glass-line);background:rgba(255,255,255,.04)}
 .matrix b{font-family:var(--display);color:var(--gold);margin-right:4px}
+.extabs{margin:0 0 12px}
+.ph .ph-src{font-size:.84rem;margin-top:8px;opacity:.85}
+.exsrc{margin:0 0 12px;font-size:.84rem;color:var(--text-soft);font-style:italic}
+.ticket.exam.hk{background:radial-gradient(120% 80% at 50% 0%,#1F4FA8 0,#12306E 50%,#081634 100%)}
+.ticket.exam.hk::before{background:conic-gradient(from var(--ang,0deg),#BFE9FF,#7FD7FF,#3E6BE5,#BFE9FF,#7FD7FF)}
+.ticket.exam.hk .rar{background:rgba(127,215,255,.25);border-color:rgba(191,233,255,.8);color:#E6F6FF}
+.ticket.exam.hk .t-head{background:linear-gradient(90deg,#BFE9FF,#fff,#7FD7FF);-webkit-background-clip:text;background-clip:text}
+.ticket.exam.hk .t-food{box-shadow:0 0 0 3px #fff,0 0 0 6px #7FD7FF,0 0 40px rgba(127,215,255,.75)}
+.ticket.exam.hk .t-ribbon{background:linear-gradient(135deg,#7FD7FF,#3E6BE5);color:#fff}
 .examtop{position:sticky;top:0;z-index:5;padding:10px 12px;margin:0 auto 14px;max-width:960px;border-radius:18px;background:rgba(12,14,52,.9);border:1px solid var(--glass-line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .clock{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:800;font-size:1.15rem;padding:6px 12px;border-radius:12px;background:rgba(62,240,208,.1);border:1px solid rgba(62,240,208,.45);color:var(--aqua);font-variant-numeric:tabular-nums}
 .clock svg{width:20px;height:20px}

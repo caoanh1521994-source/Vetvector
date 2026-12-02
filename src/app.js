@@ -512,10 +512,10 @@ function goMap() { RUN = null; show("scrMap"); drawMap(); renderPanel(); hud(); 
 /* ================= PHIẾU ĐIỂM 10 ================= */
 function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6); }
 function ticketEl(id, reveal) {
-  const s = stageById(id), gold = !!s.food.gold, secret = !!s.food.secret, exam = !!s.food.exam, date = S.tickets[id] || (S.teacher ? new Date().toISOString().slice(0, 10) : "");
+  const s = stageById(id), gold = !!s.food.gold, secret = !!s.food.secret, exam = !!s.food.exam, hk = !!s.food.hk, date = S.tickets[id] || (S.teacher ? new Date().toISOString().slice(0, 10) : "");
   const d = date ? date.split("-").reverse().join("/") : "";
-  return el("div", { class: "ticket" + (gold ? " gold" : "") + (secret ? " secret" : "") + (exam ? " exam" : "") + (reveal ? " reveal" : "") }, [
-    el("span", { class: "rar", text: secret ? "BÍ ẨN" : gold ? "HUYỀN THOẠI" : exam ? "TRẠNG NGUYÊN" : "SIÊU HIẾM" }),
+  return el("div", { class: "ticket" + (gold ? " gold" : "") + (secret ? " secret" : "") + (exam ? " exam" : "") + (hk ? " hk" : "") + (reveal ? " reveal" : "") }, [
+    el("span", { class: "rar", text: secret ? "BÍ ẨN" : gold ? "HUYỀN THOẠI" : hk ? "HỌC KÌ I" : exam ? "TRẠNG NGUYÊN" : "SIÊU HIẾM" }),
     el("div", { class: "t-head", text: secret ? "PHIẾU ĐIỂM 10 BÍ ẨN" : gold ? "PHIẾU ĐIỂM 10 VÀNG" : "PHIẾU ĐIỂM 10" }),
     el("div", { class: "t-sub", text: "Hành trình Vẹt Vectơ · Ôn tập Toán 10" }),
     el("div", { class: "t-prize" }, [
@@ -525,7 +525,7 @@ function ticketEl(id, reveal) {
     el("p", { class: "t-line", text: s.food.line }),
     el("div", { class: "t-sub", style: "margin-top:8px", text: "Trao tặng cho" }),
     el("div", { class: "t-name", text: S.name || "Nhà thám hiểm" }),
-    el("p", { class: "t-for", text: exam ? `Đã hoàn thành cả ${EXAMS.length} đề ôn tập Toán 10 tại Văn Miếu – Quốc Tử Giám, mỗi đề đạt từ ${fmtPt(EXAM_PASS)}/7 điểm phần trắc nghiệm trở lên.` : secret ? `Đã tìm ra bản đồ ẩn và chinh phục cả ${essayList().length} bài tự luận Vận dụng cao trong Hang Sơn Đoòng.` : gold ? "Đã vượt qua Thử thách tổng hợp tại Đất Mũi Cà Mau, hoàn thành trọn hành trình 8 bài học từ Bắc vào Nam." : `Đã chinh phục ${s.place}: ${s.topic}, vượt qua cả 4 mức Nhận biết, Thông hiểu, Vận dụng, Vận dụng cao.` }),
+    el("p", { class: "t-for", text: hk ? `Đã hoàn thành cả ${EXAMS_HK.length} đề ôn thi học kì I Toán 10 tại Văn Miếu – Quốc Tử Giám, mỗi đề đạt từ ${fmtPt(EXAM_FMT.hk.pass)}/10 điểm trở lên.` : exam ? `Đã hoàn thành cả ${EXAMS.length} đề ôn tập Toán 10 tại Văn Miếu – Quốc Tử Giám, mỗi đề đạt từ ${fmtPt(EXAM_PASS)}/7 điểm phần trắc nghiệm trở lên.` : secret ? `Đã tìm ra bản đồ ẩn và chinh phục cả ${essayList().length} bài tự luận Vận dụng cao trong Hang Sơn Đoòng.` : gold ? "Đã vượt qua Thử thách tổng hợp tại Đất Mũi Cà Mau, hoàn thành trọn hành trình 8 bài học từ Bắc vào Nam." : `Đã chinh phục ${s.place}: ${s.topic}, vượt qua cả 4 mức Nhận biết, Thông hiểu, Vận dụng, Vận dụng cao.` }),
     el("div", { class: "t-foot" }, [
       el("div", {}, [document.createTextNode("Ngày nhận: " + d), el("br"), document.createTextNode("Mã phiếu: VV" + s.no + "-" + hash((S.name || "") + id + date))]),
       el("div", { class: "sign" }, [icon("parrot-head"), document.createTextNode("Vẹt Vectơ")])])]);
@@ -543,7 +543,7 @@ function openTicket(id, reveal) {
 function openWallet(tab) {
   tab = tab || "ticket";
   const grid = el("div", { class: "wallet" });
-  const tstages = STAGES.concat([EXAM_LOC], caveOpen() || S.tickets.cave ? [CAVE] : []);
+  const tstages = STAGES.concat([EXAM_LOC, EXAM_HK], caveOpen() || S.tickets.cave ? [CAVE] : []);
   for (const s of tstages) {
     const has = !!S.tickets[s.id], gold = !!s.food.gold, secret = !!s.food.secret, view = has || S.teacher;
     const slot = el(view ? "button" : "div", { class: "slot" + (view ? " has" : "") + (gold ? " gold" : "") + (secret ? " secret" : "") }, [
@@ -923,7 +923,7 @@ function openOmikuji() {
 /* ================= BẢN ĐỒ ẨN · HANG SƠN ĐOÒNG ================= */
 const caveReady = () => STAGES.slice(0, N_STOPS).filter(s => passed(s.id, 4)).length >= CAVE_NEED;
 const caveOpen = () => S.teacher || S.cave.found || caveReady();
-const stageById = id => id === "cave" ? CAVE : id === "exam" ? EXAM_LOC : STAGES[stageIdx(id)];
+const stageById = id => id === "cave" ? CAVE : id === "exam" ? EXAM_LOC : id === "hk1" ? EXAM_HK : STAGES[stageIdx(id)];
 const essayList = () => Object.values(ESSAYS).flat();
 /* Tự luận không chấm điểm: học sinh làm ra giấy, dùng hạt để mở lời giải từng ý, tự đánh dấu "đã làm xong". */
 const essayDone = e => !!S.cave.done[e.key];
@@ -1091,9 +1091,13 @@ function openEssay(key) {
    4 đề theo ma trận đề kiểm tra (src/exams.js). Học sinh làm như một tờ đề 90 phút, nộp bài để chấm Phần I–III;
    Phần IV làm ra giấy, mở lời giải bằng hạt (giáo viên xem miễn phí) rồi tự chấm. Bài làm dở được lưu ở S.exam.cur. */
 const examState = () => (S.exam = Object.assign({ cur: {}, res: {}, best: {}, seen: {}, paid: {} }, S.exam || {}));
-const examById = id => EXAMS.find(e => e.id === id);
+const EXAM_FMT = { // gk: 4 đề ôn tập (có tự luận, chấm tự động 7 điểm) · hk: 4 đề ôn thi HKI cấu trúc mới (chấm tự động 10 điểm)
+  gk: { mc: 12, tf: 2, sa: 4, tl: 3, auto: 7, pass: EXAM_PASS, bonus: 4, ticket: "exam", list: () => EXAMS },
+  hk: { mc: 12, tf: 4, sa: 6, tl: 0, auto: 10, pass: 8, bonus: 3, ticket: "hk1", list: () => EXAMS_HK } };
+const exFmt = ex => EXAM_FMT[ex.kind || "gk"];
+const examById = id => EXAMS.find(e => e.id === id) || EXAMS_HK.find(e => e.id === id);
 const fmtPt = v => (Math.round(v * 100) / 100).toString().replace(".", ",");
-const examBlank = () => ({ mc: Array(12).fill(null), tf: [[null, null, null, null], [null, null, null, null]], sa: ["", "", "", ""] });
+const examBlank = ex => { const f = exFmt(ex); return { mc: Array(f.mc).fill(null), tf: Array.from({ length: f.tf }, () => [null, null, null, null]), sa: Array(f.sa).fill("") }; };
 function examRng(seed) { let h = 1779033703; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353) >>> 0;
   return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -1112,15 +1116,15 @@ function examGrade(ex, a) {
   const pts = { mc: mc.filter(Boolean).length * EXAM_SCORE.mc, tf: tf.reduce((t, n) => t + EXAM_SCORE.tf[n], 0), sa: sa.filter(Boolean).length * EXAM_SCORE.sa };
   return { mc, tf, sa, pts, auto: Math.round((pts.mc + pts.tf + pts.sa) * 100) / 100 };
 }
-const examPassed = id => (examState().best[id] || 0) >= EXAM_PASS;
+const examPassed = id => (examState().best[id] || 0) >= exFmt(examById(id)).pass;
 function examStatus(id) {
-  const E = examState(), cur = E.cur[id], res = E.res[id];
+  const E = examState(), cur = E.cur[id], res = E.res[id], f = exFmt(examById(id));
   if (cur) return `Đang làm dở · còn ${Math.max(0, Math.ceil((EXAM_MIN * 60 - (cur.t || 0)) / 60))} phút`;
-  if (res) return `Lần gần nhất ${fmtPt(res.auto)}/7 trắc nghiệm` + (E.best[id] > res.auto ? ` · cao nhất ${fmtPt(E.best[id])}` : "");
-  return "Chưa làm · 21 câu · 90 phút";
+  if (res) return `Lần gần nhất ${fmtPt(res.auto)}/${f.auto}${f.tl ? " trắc nghiệm" : " điểm"}` + (E.best[id] > res.auto ? ` · cao nhất ${fmtPt(E.best[id])}` : "");
+  return `Chưa làm · ${f.mc + f.tf + f.sa + f.tl} câu · ${EXAM_MIN} phút`;
 }
 function mapExamNode(nodes) {
-  const s = EXAM_LOC, done = !!S.tickets.exam, sel = S.sel === "exam";
+  const s = EXAM_LOC, done = !!S.tickets.exam && !!S.tickets.hk1, sel = S.sel === "exam";
   const g = sv("g", { class: "node exam" + (sel ? " sel" : ""), tabindex: "0", role: "button", "aria-label": `${s.place}: ${s.topic}` + (done ? ", đã nhận phiếu" : "") });
   g.append(sv("circle", { cx: s.x, cy: s.y, r: 38, fill: "url(#haloExam)", class: "pulse-soft" }));
   g.append(sv("circle", { class: "ring", cx: s.x, cy: s.y, r: 22, fill: done ? "url(#orbDone)" : "url(#orbExam)", stroke: "#FFF3D6", "stroke-width": 2.5 }));
@@ -1137,43 +1141,50 @@ function mapExamNode(nodes) {
   nodes.append(g);
 }
 function renderExamPanel(p) {
-  const E = examState(), s = EXAM_LOC, nPass = EXAMS.filter(e => examPassed(e.id)).length, has = !!S.tickets.exam;
+  const tab = S.examTab === "gk" ? "gk" : "hk", f = EXAM_FMT[tab], list = f.list(), tk = f.ticket, ts = stageById(tk);
+  const E = examState(), s = EXAM_LOC, nPass = list.filter(e => examPassed(e.id)).length, has = !!S.tickets[tk];
   const card = el("section", { class: "stagecard examcard" });
   card.append(el("div", { class: "stagehead" }, [el("div", { class: "lmk exam" }, icon(s.icon)), el("div", { style: "min-width:0" }, [
-    el("div", { class: "eyebrow", text: "Hà Nội · Trường thi của Vẹt" }), el("h2", { text: s.place }), el("p", { text: `${s.topic} · ${EXAMS.length} đề` })])]));
+    el("div", { class: "eyebrow", text: "Hà Nội · Trường thi của Vẹt" }), el("h2", { text: s.place }), el("p", { text: tab === "hk" ? `Ôn thi học kì I · ${list.length} đề cấu trúc mới` : `${s.topic} · ${list.length} đề` })])]));
   const body = el("div", { class: "stagebody" });
-  body.append(el("p", { class: "placenote", text: s.note }));
-  body.append(el("div", { class: "matrix" }, [
+  const tabs = el("div", { class: "book-tabs extabs", role: "tablist" });
+  [["hk", "Ôn thi HKI"], ["gk", "Đề ôn tập"]].forEach(([t, txt]) => tabs.append(el("button", { role: "tab", "aria-selected": String(t === tab), "aria-pressed": String(t === tab), text: txt,
+    onclick: () => { if (S.examTab === t) return; S.examTab = t; save(); play("tap"); renderPanel(); } })));
+  body.append(tabs);
+  body.append(el("p", { class: "placenote", text: tab === "hk" ? "Bốn đề theo cấu trúc mới của đề kiểm tra cuối học kì I (90 phút, chấm tự động 10 điểm). Câu hỏi chọn từ đề cuối HKI năm học 2025–2026 của các sở GD&ĐT và trường THPT ở Hà Nội, Hưng Yên, TP.HCM; phạm vi Chương I–V (đến hết Thống kê). Nguồn từng câu ghi trong lời giải." : s.note }));
+  body.append(el("div", { class: "matrix" }, tab === "hk" ? [
+    el("span", { html: "<b>I</b> 12 câu trắc nghiệm · 3 điểm" }), el("span", { html: "<b>II</b> 4 câu đúng/sai · 4 điểm" }),
+    el("span", { html: "<b>III</b> 6 câu trả lời ngắn · 3 điểm" })] : [
     el("span", { html: "<b>I</b> 12 câu trắc nghiệm · 3 điểm" }), el("span", { html: "<b>II</b> 2 câu đúng/sai · 2 điểm" }),
     el("span", { html: "<b>III</b> 4 câu trả lời ngắn · 2 điểm" }), el("span", { html: "<b>IV</b> 3 câu tự luận · 3 điểm (tự chấm)" })]));
-  const list = el("ul", { class: "levels" });
-  EXAMS.forEach((ex, i) => {
+  const ul = el("ul", { class: "levels" });
+  list.forEach((ex, i) => {
     const cur = E.cur[ex.id], res = E.res[ex.id], ok = examPassed(ex.id);
     const btns = el("div", { class: "lvbtns" });
     if (S.teacher) btns.append(el("button", { class: "btn small ghost keybtn", text: "Đáp án", onclick: () => openExam(ex.id, "key") }));
     if (res && !cur) btns.append(el("button", { class: "btn small ghost", text: "Xem lại", onclick: () => openExam(ex.id, "review") }));
     btns.append(el("button", { class: "btn small" + (res && !cur ? " ghost" : ""), text: cur ? "Làm tiếp" : res ? "Làm lại" : "Làm bài", onclick: () => startExam(ex.id) }));
-    list.append(el("li", { class: "level" }, [
-      el("div", { class: "lvbadge", style: `background:${ok ? "var(--leaf)" : "linear-gradient(135deg,#FFB547,#E5683B)"}`, text: ok ? "✓" : String(i + 1) }),
+    ul.append(el("li", { class: "level" }, [
+      el("div", { class: "lvbadge", style: `background:${ok ? "var(--leaf)" : tab === "hk" ? "linear-gradient(135deg,#7FD7FF,#3E6BE5)" : "linear-gradient(135deg,#FFB547,#E5683B)"}`, text: ok ? "✓" : String(i + 1) }),
       el("div", {}, [el("div", { class: "lvname", text: ex.title }), el("div", { class: "lvsub", text: examStatus(ex.id) })]), btns]));
   });
-  body.append(list);
-  const bar = el("div", { class: "bar" }, el("i", { style: `width:${nPass / EXAMS.length * 100}%` }));
-  const rw = el("div", { class: "reward" + (has ? " got" : "") }, [el("div", { class: "foodbadge exam" }, icon(s.food.icon)), el("div", { style: "flex:1;min-width:0" }, [
-    el("small", { class: "rw-k", text: "Phiếu điểm 10 · Trạng nguyên" }), el("b", { text: s.food.name }),
-    el("small", { text: has ? "Đã nhận! Bấm để xem phiếu." : S.teacher ? "Giáo viên: bấm để xem trước phiếu." : `Đạt từ ${fmtPt(EXAM_PASS)}/7 điểm phần trắc nghiệm ở cả ${EXAMS.length} đề (${nPass}/${EXAMS.length}).` }), bar])]);
-  if (has || S.teacher) { rw.style.cursor = "pointer"; rw.tabIndex = 0; rw.setAttribute("role", "button"); rw.addEventListener("click", () => openTicket("exam")); rw.addEventListener("keydown", e => { if (e.key === "Enter") openTicket("exam"); }); }
+  body.append(ul);
+  const bar = el("div", { class: "bar" }, el("i", { style: `width:${nPass / list.length * 100}%` }));
+  const rw = el("div", { class: "reward" + (has ? " got" : "") }, [el("div", { class: "foodbadge exam" }, icon(ts.food.icon)), el("div", { style: "flex:1;min-width:0" }, [
+    el("small", { class: "rw-k", text: tab === "hk" ? "Phiếu điểm 10 · Học kì I" : "Phiếu điểm 10 · Trạng nguyên" }), el("b", { text: ts.food.name }),
+    el("small", { text: has ? "Đã nhận! Bấm để xem phiếu." : S.teacher ? "Giáo viên: bấm để xem trước phiếu." : tab === "hk" ? `Đạt từ ${fmtPt(f.pass)}/10 điểm ở cả ${list.length} đề (${nPass}/${list.length}).` : `Đạt từ ${fmtPt(f.pass)}/7 điểm phần trắc nghiệm ở cả ${list.length} đề (${nPass}/${list.length}).` }), bar])]);
+  if (has || S.teacher) { rw.style.cursor = "pointer"; rw.tabIndex = 0; rw.setAttribute("role", "button"); rw.addEventListener("click", () => openTicket(tk)); rw.addEventListener("keydown", e => { if (e.key === "Enter") openTicket(tk); }); }
   body.append(rw);
   card.append(body); p.append(card);
   const tipc = el("div", { class: "tipcard" }, [icon("parrot-head"), el("div", { style: "min-width:0" }, [el("p", {}, [el("b", { text: "Mẹo phòng thi: " }),
-    document.createTextNode(`Làm Phần I–III trước (khoảng 50 phút), để dành thời gian cho tự luận. Bài làm dở được lưu lại, lần sau bấm "Làm tiếp". Nộp bài lần đầu được thưởng hạt theo điểm.`)])])]);
+    document.createTextNode(tab === "hk" ? `Làm Phần I trong khoảng 25 phút, dành 35 phút cho Phần II (mỗi ý đúng/sai đều có điểm) và 30 phút cho Phần III. Bài làm dở được lưu lại, lần sau bấm "Làm tiếp". Nộp bài lần đầu được thưởng hạt theo điểm.` : `Làm Phần I–III trước (khoảng 50 phút), để dành thời gian cho tự luận. Bài làm dở được lưu lại, lần sau bấm "Làm tiếp". Nộp bài lần đầu được thưởng hạt theo điểm.`)])])]);
   p.append(tipc);
 }
 /* ---------- Làm bài ---------- */
 let EXR = null, examTimer = null;
 function startExam(id) {
   const E = examState();
-  if (!E.cur[id]) E.cur[id] = { a: examBlank(), t: 0 };
+  if (!E.cur[id]) E.cur[id] = { a: examBlank(examById(id)), t: 0 };
   save(); play("tap"); openExam(id, "do");
 }
 function openExam(id, mode) {
@@ -1204,7 +1215,7 @@ function drawClock() {
 const examAns = () => { const E = examState(); return EXR.mode === "do" ? E.cur[EXR.id].a : EXR.mode === "review" ? E.res[EXR.id].a : null; };
 function answeredCount(a) { return a.mc.filter(v => v !== null).length + a.tf.reduce((t, r) => t + r.filter(v => v !== null).length, 0) / 4 + a.sa.filter(v => String(v).trim()).length; }
 function renderExam() {
-  const ex = examById(EXR.id), mode = EXR.mode, E = examState(), a = examAns(), res = mode === "review" ? E.res[EXR.id] : null, g = res ? examGrade(ex, res.a) : null;
+  const ex = examById(EXR.id), f = exFmt(ex), hk = !f.tl, mode = EXR.mode, E = examState(), a = examAns(), res = mode === "review" ? E.res[EXR.id] : null, g = res ? examGrade(ex, res.a) : null;
   const top = $("#examTop"), paper = $("#examPaper"); top.innerHTML = ""; paper.innerHTML = "";
   top.append(el("button", { class: "iconbtn", "aria-label": "Rời phòng thi", onclick: leaveExam }, icon("i-close")),
     el("div", { class: "where" }, [document.createTextNode(`${ex.title} · Văn Miếu`), el("small", { text: mode === "do" ? "Đang làm bài · bài làm tự lưu" : mode === "key" ? "Đáp án và lời giải · chế độ giáo viên" : "Xem lại bài làm" })]));
@@ -1212,8 +1223,9 @@ function renderExam() {
     top.append(el("div", { class: "clock", title: "Thời gian còn lại" }, [icon("i-clock"), el("span", { id: "examClock" })]),
       el("button", { class: "btn small red", text: "Nộp bài", onclick: () => submitExam(false) }));
   } else top.append(el("button", { class: "btn small ghost", text: mode === "key" ? "Về Văn Miếu" : "Làm lại đề", onclick: () => mode === "key" ? leaveExam() : startExam(ex.id) }));
-  paper.append(el("header", { class: "ph" }, [el("div", { class: "ph-k", text: "ĐỀ ÔN TẬP TOÁN 10" }), el("h2", { text: ex.title.toUpperCase() }),
-    el("p", { text: `Thời gian làm bài: ${EXAM_MIN} phút · Phần I–III chấm tự động, Phần IV làm ra giấy rồi tự chấm theo lời giải.` })]));
+  paper.append(el("header", { class: "ph" }, [el("div", { class: "ph-k", text: hk ? "ĐỀ ÔN THI HỌC KÌ I · TOÁN 10" : "ĐỀ ÔN TẬP TOÁN 10" }), el("h2", { text: ex.title.toUpperCase() }),
+    el("p", { text: hk ? `Thời gian làm bài: ${EXAM_MIN} phút · 22 câu, chấm tự động thang điểm 10.` : `Thời gian làm bài: ${EXAM_MIN} phút · Phần I–III chấm tự động, Phần IV làm ra giấy rồi tự chấm theo lời giải.` }),
+    ex.from ? el("p", { class: "ph-src", text: "Câu hỏi chọn từ đề kiểm tra cuối HKI năm học 2025–2026 của: " + ex.from + "." }) : null]));
   if (res) paper.append(examScoreCard(ex, res, g));
   /* Phần I */
   const p1 = examPart("Phần I. Trắc nghiệm nhiều phương án lựa chọn (3 điểm)", "Mỗi câu chỉ chọn một phương án. Mỗi câu đúng 0,25 điểm.");
@@ -1227,12 +1239,12 @@ function renderExam() {
       box.append(b);
     });
     const qb = examQ(k + 1, q, box, mode === "do" ? null : g ? (g.mc[k] ? "ok" : a.mc[k] === null ? "skip" : "bad") : null);
-    if (mode !== "do") qb.append(examSol(q.e, `Đáp án: ${"ABCD"[right]}`, q.figSol));
+    if (mode !== "do") qb.append(examSol(q.e, `Đáp án: ${"ABCD"[right]}`, q.figSol, q.src));
     p1.append(qb);
   });
   paper.append(p1);
   /* Phần II */
-  const p2 = examPart("Phần II. Trắc nghiệm đúng sai (2 điểm)", "Mỗi ý a), b), c), d) chọn Đúng hoặc Sai. Đúng 1 ý: 0,1 điểm; 2 ý: 0,25 điểm; 3 ý: 0,5 điểm; cả 4 ý: 1 điểm.");
+  const p2 = examPart(`Phần II. Trắc nghiệm đúng sai (${f.tf} điểm)`, "Mỗi ý a), b), c), d) chọn Đúng hoặc Sai. Đúng 1 ý: 0,1 điểm; 2 ý: 0,25 điểm; 3 ý: 0,5 điểm; cả 4 ý: 1 điểm.");
   ex.tf.forEach((q, k) => {
     const wrap = el("div", { class: "tfwrap" });
     q.s.forEach(([txt, val], i) => {
@@ -1248,24 +1260,24 @@ function renderExam() {
       wrap.append(row);
     });
     const qb = examQ(k + 1, q, wrap, g ? (g.tf[k] === 4 ? "ok" : g.tf[k] ? "part" : "bad") : null, g ? `${g.tf[k]}/4 ý · ${fmtPt(EXAM_SCORE.tf[g.tf[k]])} điểm` : null);
-    if (mode !== "do") qb.append(examSol(q.e, null, q.figSol));
+    if (mode !== "do") qb.append(examSol(q.e, null, q.figSol, q.src));
     p2.append(qb);
   });
   paper.append(p2);
   /* Phần III */
-  const p3 = examPart("Phần III. Trắc nghiệm trả lời ngắn (2 điểm)", "Ghi đáp số (số thập phân dùng dấu phẩy, làm tròn theo yêu cầu của đề). Mỗi câu đúng 0,5 điểm.");
+  const p3 = examPart(`Phần III. Trắc nghiệm trả lời ngắn (${fmtPt(f.sa * EXAM_SCORE.sa)} điểm)`, "Ghi đáp số (số thập phân dùng dấu phẩy, làm tròn theo yêu cầu của đề). Mỗi câu đúng 0,5 điểm.");
   ex.sa.forEach((q, k) => {
     const inp = el("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Đáp số", "aria-label": `Đáp số câu ${k + 1}`, value: a ? a.sa[k] : "" });
     if (mode === "do") inp.addEventListener("input", () => { a.sa[k] = inp.value; save(); updateProgress(); });
     else { inp.readOnly = true; if (a) inp.classList.add(g.sa[k] ? "right" : "wrong"); if (!a) inp.value = ""; }
     const row = el("div", { class: "numrow" }, inp);
     const qb = examQ(k + 1, q, row, g ? (g.sa[k] ? "ok" : String(a.sa[k]).trim() ? "bad" : "skip") : null);
-    if (mode !== "do") qb.append(examSol(q.e, `Đáp số: ${String(q.a).replace(".", ",")}`, q.figSol));
+    if (mode !== "do") qb.append(examSol(q.e, `Đáp số: ${String(q.a).replace(".", ",")}`, q.figSol, q.src));
     p3.append(qb);
   });
   paper.append(p3);
   /* Phần IV */
-  const p4 = examPart("Phần IV. Tự luận (3 điểm)", mode === "do" ? "Làm bài ra giấy. Sau khi nộp bài, mở lời giải để đối chiếu và tự chấm điểm." : `Mỗi câu 1 điểm. Mở lời giải (${ESSAY_SOL_COST} hạt/câu, giáo viên xem miễn phí), đối chiếu rồi tự chấm.`);
+  if (f.tl) { const p4 = examPart("Phần IV. Tự luận (3 điểm)", mode === "do" ? "Làm bài ra giấy. Sau khi nộp bài, mở lời giải để đối chiếu và tự chấm điểm." : `Mỗi câu 1 điểm. Mở lời giải (${ESSAY_SOL_COST} hạt/câu, giáo viên xem miễn phí), đối chiếu rồi tự chấm.`);
   ex.tl.forEach((q, k) => {
     const qb = el("article", { class: "exq" }, [el("div", { class: "exq-h" }, [el("span", { class: "exq-n", text: `Câu ${k + 1}` }), el("span", { class: "exq-pt", text: "1 điểm" })]), el("div", { class: "qtext" }, T(q.q))]);
     { const f = examFig(q.fig, q.cap); if (f) qb.append(f); }
@@ -1289,7 +1301,7 @@ function renderExam() {
     }
     p4.append(qb);
   });
-  paper.append(p4);
+  paper.append(p4); }
   if (mode === "do") paper.append(el("div", { class: "exam-end" }, [el("p", { id: "examProg" }), el("button", { class: "btn red", text: "Nộp bài", onclick: () => submitExam(false) })]));
   else paper.append(el("div", { class: "exam-end" }, [el("button", { class: "btn ghost", text: "Về Văn Miếu", onclick: leaveExam }), mode === "review" ? el("button", { class: "btn red", text: "Làm lại đề này", onclick: () => startExam(ex.id) }) : null]));
   if (mode === "do") { drawClock(); updateProgress(); }
@@ -1305,12 +1317,22 @@ function examQ(n, q, area, state, extra) {
   qb.append(area);
   return qb;
 }
-function examSol(text, head, figSol) {
+function examSol(text, head, figSol, src) {
   const d = el("details", { class: "exsol" }, [el("summary", { text: head ? `${head} · Xem lời giải` : "Xem lời giải" }), el("div", {}, T(text))]);
   const f = examFig(figSol, null, true); if (f) d.append(f);
+  if (src) d.append(el("p", { class: "exsrc", text: "Nguồn: " + src }));
   return d;
 }
 function examScoreCard(ex, res, g) {
+  const f = exFmt(ex);
+  if (!f.tl) return el("section", { class: "scorecard" }, [
+    el("div", { class: "sc-big" }, [el("span", { text: "Điểm" }), el("b", { text: fmtPt(res.auto) }), el("small", { text: "/ 10 điểm" })]),
+    el("ul", { class: "sc-list" }, [
+      el("li", { html: `Phần I: <b>${g.mc.filter(Boolean).length}/${f.mc}</b> câu · ${fmtPt(g.pts.mc)} điểm` }),
+      el("li", { html: `Phần II: <b>${g.tf.join(" + ")}</b> ý đúng · ${fmtPt(g.pts.tf)} điểm` }),
+      el("li", { html: `Phần III: <b>${g.sa.filter(Boolean).length}/${f.sa}</b> câu · ${fmtPt(g.pts.sa)} điểm` }),
+      el("li", { class: "sc-total", html: `Tổng điểm: <b>${fmtPt(res.auto)}/10</b>` })]),
+    el("p", { class: "sc-note", text: res.auto >= f.pass ? `Đạt từ ${fmtPt(f.pass)}/10 điểm. Đề này đã tính vào Phiếu điểm 10 Học kì I.` : `Đạt từ ${fmtPt(f.pass)}/10 điểm để đề này được tính vào Phiếu điểm 10 Học kì I. Đọc lời giải các câu sai rồi làm lại nhé!` })]);
   const self = res.self.reduce((t, v) => t + (v || 0), 0), all = res.self.every(v => v !== null);
   return el("section", { class: "scorecard" }, [
     el("div", { class: "sc-big" }, [el("span", { text: "Trắc nghiệm" }), el("b", { text: fmtPt(res.auto) }), el("small", { text: "/ 7 điểm" })]),
@@ -1324,30 +1346,30 @@ function examScoreCard(ex, res, g) {
 }
 function updateProgress() {
   const pg = $("#examProg"); if (!pg || !EXR || EXR.mode !== "do") return;
-  const a = examAns(), n = answeredCount(a);
-  pg.textContent = `Đã trả lời ${Math.floor(n)}/18 câu trắc nghiệm (Phần I–III).`;
+  const a = examAns(), n = answeredCount(a), f = exFmt(examById(EXR.id)), tot = f.mc + f.tf + f.sa;
+  pg.textContent = f.tl ? `Đã trả lời ${Math.floor(n)}/${tot} câu trắc nghiệm (Phần I–III).` : `Đã trả lời ${Math.floor(n)}/${tot} câu.`;
 }
 function submitExam(force) {
-  const ex = examById(EXR.id), E = examState(), cur = E.cur[ex.id]; if (!cur) return;
-  const left = 18 - Math.floor(answeredCount(cur.a));
+  const ex = examById(EXR.id), f = exFmt(ex), E = examState(), cur = E.cur[ex.id]; if (!cur) return;
+  const left = f.mc + f.tf + f.sa - Math.floor(answeredCount(cur.a));
   if (!force && left > 0) {
     openModal(el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "sbT" }, [
-      el("h2", { id: "sbT", text: "Nộp bài?" }), el("p", { text: `Còn ${left} câu ở Phần I–III chưa trả lời xong. Câu bỏ trống tính 0 điểm.` }),
+      el("h2", { id: "sbT", text: "Nộp bài?" }), el("p", { text: `Còn ${left} câu ${f.tl ? "ở Phần I–III " : ""}chưa trả lời xong. Câu bỏ trống tính 0 điểm.` }),
       el("div", { class: "btnrow" }, [el("button", { class: "btn ghost", text: "Làm tiếp", onclick: () => closeModal() }), el("button", { class: "btn red", text: "Vẫn nộp bài", onclick: () => { closeModal(true); submitExam(true); } })])]));
     return;
   }
   clearInterval(examTimer);
   const g = examGrade(ex, cur.a), first = !E.paid[ex.id];
-  E.res[ex.id] = { a: cur.a, auto: g.auto, self: [null, null, null], at: todayISO(), t: cur.t };
+  E.res[ex.id] = { a: cur.a, auto: g.auto, self: Array(f.tl).fill(null), at: todayISO(), t: cur.t };
   E.best[ex.id] = Math.max(E.best[ex.id] || 0, g.auto);
   delete E.cur[ex.id];
-  let bonus = 0; if (first) { bonus = Math.round(g.auto * 4); S.seeds += bonus; E.paid[ex.id] = 1; }
+  let bonus = 0; if (first) { bonus = Math.round(g.auto * f.bonus); S.seeds += bonus; E.paid[ex.id] = 1; }
   let newTicket = false;
-  if (!S.tickets.exam && EXAMS.every(e => examPassed(e.id))) { S.tickets.exam = todayISO(); newTicket = true; }
-  save(); hud(); play(g.auto >= EXAM_PASS ? "good" : "tap"); if (g.auto >= EXAM_PASS) confetti(90);
+  if (!S.tickets[f.ticket] && f.list().every(e => examPassed(e.id))) { S.tickets[f.ticket] = todayISO(); newTicket = true; }
+  save(); hud(); play(g.auto >= f.pass ? "good" : "tap"); if (g.auto >= f.pass) confetti(90);
   EXR = { id: ex.id, mode: "review" }; renderExam();
-  toast(`Đã nộp bài: ${fmtPt(g.auto)}/7 điểm trắc nghiệm.` + (bonus ? ` Thưởng ${bonus} hạt cho lần nộp đầu tiên!` : ""));
-  if (newTicket) setTimeout(() => openTicket("exam", true), 900);
+  toast(`Đã nộp bài: ${fmtPt(g.auto)}/${f.auto} điểm${f.tl ? " trắc nghiệm" : ""}.` + (bonus ? ` Thưởng ${bonus} hạt cho lần nộp đầu tiên!` : ""));
+  if (newTicket) setTimeout(() => openTicket(f.ticket, true), 900);
 }
 function leaveExam() {
   const go = () => { clearInterval(examTimer); EXR = null; S.sel = "exam"; save(); goMap(); };
